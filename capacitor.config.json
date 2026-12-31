@@ -1,1 +1,22 @@
-{"appId": "com.nedseller.app", "appName": "NedSeller", "webDir": "www", "server": {"url": "https://nedseller.com/", "cleartext": false}, "ios": {"appendUserAgent": "NedSellerApp", "contentInset": "never"}, "android": {"appendUserAgent": "NedSellerApp"}}
+{
+  "appId": "com.nedseller.app",
+  "appName": "NedSeller",
+  "webDir": "www",
+  "server": {
+    "url": "https://nedseller.com/",
+    "cleartext": false,
+    "allowNavigation": [
+      "nedseller.com",
+      "www.nedseller.com",
+      "seller.nedlaure.com",
+      "*.supabase.co"
+    ]
+  },
+  "ios": {
+    "appendUserAgent": "NedSellerApp",
+    "contentInset": "never"
+  },
+  "android": {
+    "appendUserAgent": "NedSellerApp"
+  }
+}
