@@ -1,0 +1,1 @@
+{"appId": "com.nedseller.app", "appName": "NedSeller", "webDir": "www", "server": {"url": "https://nedseller.com/", "cleartext": false}, "ios": {"appendUserAgent": "NedSellerApp", "contentInset": "never"}, "android": {"appendUserAgent": "NedSellerApp"}}
