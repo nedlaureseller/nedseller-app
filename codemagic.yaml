@@ -1,27 +1,46 @@
+# Codemagic — NedSeller iOS -> TestFlight (no Mac needed)
+# Prereq in Codemagic UI: connect repo, add App Store Connect API key
+# integration named "codemagic" (Team settings > Integrations), personal
+# account for free minutes. No secrets in this file.
 workflows:
   ios-testflight:
     name: NedSeller iOS TestFlight
-    instance_type: mac_mini_m2
     max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: codemagic
     environment:
       groups:
-        - appstore
+        - appstore_credentials
       vars:
         XCODE_WORKSPACE: "ios/App/App.xcworkspace"
         XCODE_SCHEME: "App"
+      node: 22
+      xcode: latest
+      cocoapods: default
     scripts:
-      - name: Install dependencies
-        script: npm install
-      - name: Sync Capacitor
-        script: npx cap sync ios
+      - name: Install JS deps and sync Capacitor
+        script: |
+          npm ci
+          npx cap sync ios
+      - name: Install pods
+        script: cd ios/App && pod install
+      - name: Set up code signing
+        script: |
+          app-store-connect fetch-signing-files com.nedseller.app --type IOS_APP_STORE --create --certificate-key=@env:CERTIFICATE_PRIVATE_KEY
+          keychain initialize
+          keychain add-certificates
+          xcode-project use-profiles
       - name: Build IPA
         script: |
-          xcode-project build-ipa --workspace "$XCODE_WORKSPACE" --scheme "$XCODE_SCHEME"
+          set -o pipefail
+          xcodebuild -workspace "$XCODE_WORKSPACE" -scheme "$XCODE_SCHEME" -configuration Release -destination 'generic/platform=iOS' -archivePath "$HOME/build/App.xcarchive" archive 2>&1 | tee /tmp/xcodebuild.log
+          xcodebuild -exportArchive -archivePath "$HOME/build/App.xcarchive" -exportPath build/ios/ipa -exportOptionsPlist "$HOME/export_options.plist" 2>&1 | tee -a /tmp/xcodebuild.log
     artifacts:
+
       - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild.log
     publishing:
       app_store_connect:
-        api_key: $APP_STORE_CONNECT_PRIVATE_KEY
-        key_id: $APP_STORE_CONNECT_KEY_IDENTIFIER
-        issuer_id: $APP_STORE_CONNECT_ISSUER_ID
+        auth: integration
         submit_to_testflight: true
